@@ -3,4 +3,5 @@
 #Integrantes
 
 Camila Anahi Rodriguez, MU:01739
-Anna Ibarra ANsinelli, MU:01738
+
+Anna Ibarra Ansinelli, MU:01738
