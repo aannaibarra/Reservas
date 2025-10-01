@@ -1,6 +1,6 @@
 package reservas.cliente;
-import static org.junit.Assert.assertEquals;
-import org.junit.Test;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import org.junit.jupiter.api.Test;
 
 
 public class PadronTest {
@@ -12,6 +12,7 @@ public class PadronTest {
         int cantidadClientes = padron.cantidadDeClientes();
         assertEquals(1, cantidadClientes);
     }
+    @Test
     public void testBuscarCliente(){
         Padron padron = new Padron();
         Cliente cliente = new Cliente("123456789","Anna","Ibarra","anna@email.com","3834361370");
