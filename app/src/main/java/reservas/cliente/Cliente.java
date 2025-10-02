@@ -1,6 +1,6 @@
 package reservas.cliente;
 
-public class Cliente {
+public abstract class Cliente {
     private String dni;
     private String nombre;
     private String apellido;

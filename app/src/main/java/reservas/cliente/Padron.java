@@ -1,7 +1,7 @@
 package reservas.cliente;
 import java.util.ArrayList;
 
-public class Padron {
+public class Padron { //esta debilmente acoplada a la clase abstracta cliente
     private ArrayList<Cliente> clientes;
     
     public Padron(){
@@ -11,13 +11,13 @@ public class Padron {
         this.clientes.add(cliente);
     }
    
-    public Cliente buscarClientePorDni(String dni){
+    public Cliente buscarCliente(Cliente clienteABuscar){ //se modifico para contribuir al bajo acoplamiento
         for (Cliente cliente : clientes){
-            if (cliente.getDni().equals(dni)){
+            if (cliente.equals(clienteABuscar)){
                 return cliente;
             }
         } 
-        return null;
+        return null; //esto no deberia existir
     }
     
     public int cantidadDeClientes(){
