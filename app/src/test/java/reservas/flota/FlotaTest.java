@@ -1,9 +1,9 @@
 package reservas.flota;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-import org.junit.jupiter.api.Test;
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertTrue;
+import org.junit.Test;
 
 public class FlotaTest {
 
@@ -14,8 +14,8 @@ public class FlotaTest {
 
         boolean agregado = flota.agregarVehiculo(v1);
 
-        assertTrue(agregado, "El vehículo debería agregarse correctamente");
-        assertEquals(1, flota.cantidadDeVehiculos(), "La flota debería tener 1 vehículo");
+        assertTrue("El vehículo debería agregarse correctamente", agregado);
+        assertEquals("La flota debería tener 1 vehículo", 1, flota.cantidadDeVehiculos());
     }
 
     @Test
@@ -27,7 +27,7 @@ public class FlotaTest {
         flota.agregarVehiculo(v1);
         boolean agregado = flota.agregarVehiculo(v2);
 
-        assertFalse(agregado, "No debería permitir patentes duplicadas");
+        assertFalse("No debería permitir patentes duplicadas", agregado);
         assertEquals(1, flota.cantidadDeVehiculos());
     }
 }
