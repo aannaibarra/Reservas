@@ -1,37 +1,41 @@
 package reservas.cliente;
-
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
-import java.util.Optional;
+
+import reservas.cliente.excepciones.ClienteExistenteException;
+import reservas.cliente.excepciones.ClienteInexistenteException;
+
 
 public class Padron {
     private List<Cliente> clientes;
+
     public Padron() {
         this.clientes = new ArrayList<>();
     }
 
-    public List<Cliente> getClientes() {
+    public void agregarCliente(Cliente cliente) throws ClienteExistenteException{
+        if(this.clientes.contains(cliente)){
+            throw new ClienteExistenteException("El cliente ya existe");  
+        }
+        this.clientes.add(cliente);
+    }
+
+    public Cliente buscarClientePorId(String id) throws ClienteInexistenteException{
+        for(Cliente cliente : this.clientes){
+            if(cliente.getIdentificador().equals(id)){
+                return cliente;
+            }
+        }
+        throw new ClienteInexistenteException("No se encontro ningun cliente con dicho identificador");
+    }
+
+    public List<Cliente> getClientes(){
         return Collections.unmodifiableList(clientes);
     }
 
-    // agrega clientes evitando que esten duplicados
-    public boolean agregarCliente(Cliente cliente) {
-        if (buscarClienteId(cliente.getId()).isPresent()) {
-            return false; // ya existe
-        }
-        this.clientes.add(cliente);
-        return true;
-    }
-
-    // busca por id (DNI o CUIT)
-    public Optional<Cliente> buscarClienteId(String id) {
-        return clientes.stream()
-                       .filter(c -> c.getId().equals(id))
-                       .findFirst();
-    }
-
-    public int cantidadClientes() {
+    public int cantidadClientes(){
         return this.clientes.size();
     }
+
 }
