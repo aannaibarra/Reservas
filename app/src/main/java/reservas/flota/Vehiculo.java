@@ -1,9 +1,8 @@
 package reservas.flota;
-
 import java.util.Objects;
 
-public class Vehiculo {
-    private final String patente; // lo dejamos inmutable
+public abstract class Vehiculo {
+    private final String patente; 
     private String marca;
     private String modelo;
     private boolean disponible;
@@ -12,7 +11,7 @@ public class Vehiculo {
         this.patente = patente;
         this.marca = marca;
         this.modelo = modelo;
-        this.disponible = true; // un vehículo recién creado está disponible
+        this.disponible = true; 
     }
 
     public String getPatente() {
