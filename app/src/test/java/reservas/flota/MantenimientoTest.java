@@ -2,9 +2,9 @@ package reservas.flota;
 
 import java.util.List;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-import org.junit.jupiter.api.Test;
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertTrue;
+import org.junit.Test;
 
 public class MantenimientoTest {
 
@@ -20,8 +20,8 @@ public class MantenimientoTest {
 
         // 3. Guardar resultado y assert
         List<Service> servicios = mantenimiento.getServicios();
-        assertEquals(1, servicios.size(), "Debería haber 1 servicio registrado");
-        assertEquals(service, servicios.get(0), "El servicio registrado debería coincidir con el agregado");
+        assertEquals("Debería haber 1 servicio registrado", 1, servicios.size());
+        assertEquals("El servicio registrado debería coincidir con el agregado", service, servicios.get(0));
     }
 
     @Test
@@ -42,12 +42,12 @@ public class MantenimientoTest {
 
         // 3. Guardar resultado y assert
         List<Service> serviciosV1 = mantenimiento.getServiciosPorVehiculo(v1);
-        assertEquals(2, serviciosV1.size(), "Vehículo v1 debería tener 2 servicios");
-        assertTrue(serviciosV1.contains(s1), "Debe contener s1");
-        assertTrue(serviciosV1.contains(s3), "Debe contener s3");
+        assertEquals("Vehículo v1 debería tener 2 servicios", 2, serviciosV1.size());
+        assertTrue("Debe contener s1", serviciosV1.contains(s1));
+        assertTrue("Debe contener s3", serviciosV1.contains(s3));
 
         List<Service> serviciosV2 = mantenimiento.getServiciosPorVehiculo(v2);
-        assertEquals(1, serviciosV2.size(), "Vehículo v2 debería tener 1 servicio");
-        assertTrue(serviciosV2.contains(s2), "Debe contener s2");
+        assertEquals("Vehículo v2 debería tener 1 servicio", 1, serviciosV2.size());
+        assertTrue("Debe contener s2", serviciosV2.contains(s2));
     }
 }

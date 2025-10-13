@@ -1,7 +1,7 @@
 package reservas.flota;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import org.junit.jupiter.api.Test;
+import static org.junit.Assert.assertEquals;
+import org.junit.Test;
 
 public class ServiceTest {
 
@@ -15,3 +15,4 @@ public class ServiceTest {
         assertEquals(v, s.getVehiculo());
     }
 }
+
