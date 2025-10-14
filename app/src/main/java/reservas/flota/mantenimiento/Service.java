@@ -1,4 +1,6 @@
-package reservas.flota;
+package reservas.flota.mantenimiento;
+
+import reservas.flota.Vehiculo;
 
 public class Service {
     private Vehiculo vehiculo; 
