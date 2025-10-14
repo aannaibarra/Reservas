@@ -1,4 +1,4 @@
-package reservas.flota;
+package reservas.flota.mantenimiento;
 
 import java.util.List;
 
@@ -6,13 +6,19 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 import org.junit.Test;
 
+import reservas.flota.Auto; 
+import reservas.flota.Vehiculo;
+import reservas.flota.motor.Motor; 
+import reservas.flota.motor.MotorCombustion; 
+
 public class MantenimientoTest {
 
     @Test
     public void testAgregarService() {
         // 1. Crear objetos
         Mantenimiento mantenimiento = new Mantenimiento();
-        Vehiculo vehiculo = new Vehiculo("ABC123", "Toyota", "Corolla");
+        Motor motor = new MotorCombustion();
+        Vehiculo vehiculo = new Auto("ABC123", "Toyota", "Corolla", 5, motor);
         Service service = new Service(vehiculo, "2025-10-01", "Cambio de aceite");
 
         // 2. Ejecutar método
@@ -28,8 +34,10 @@ public class MantenimientoTest {
     public void testGetServiciosPorVehiculo() {
         // 1. Crear objetos
         Mantenimiento mantenimiento = new Mantenimiento();
-        Vehiculo v1 = new Vehiculo("ABC123", "Toyota", "Corolla");
-        Vehiculo v2 = new Vehiculo("DEF456", "Ford", "Fiesta");
+
+        Motor motor = new MotorCombustion();
+        Vehiculo v1 = new Auto("ABC123", "Toyota", "Corolla", 5, motor);
+        Vehiculo v2 = new Auto("DEF456", "Ford", "Fiesta", 3, motor);
 
         Service s1 = new Service(v1, "2025-10-01", "Cambio de aceite");
         Service s2 = new Service(v2, "2025-10-02", "Revisión frenos");

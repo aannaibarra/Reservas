@@ -1,18 +1,22 @@
 package reservas.flota;
-
 import java.util.Objects;
 
-public class Vehiculo {
-    private final String patente; // lo dejamos inmutable
+import reservas.flota.motor.Motor;
+
+public abstract class Vehiculo {
+    private final String patente; 
     private String marca;
     private String modelo;
+    private Motor motor;
     private boolean disponible;
+   
 
-    public Vehiculo(String patente, String marca, String modelo) {
+    public Vehiculo(String patente, String marca, String modelo, Motor motor){
         this.patente = patente;
         this.marca = marca;
         this.modelo = modelo;
-        this.disponible = true; // un vehículo recién creado está disponible
+        this.motor = motor;
+        this.disponible = true; 
     }
 
     public String getPatente() {
@@ -37,6 +41,9 @@ public class Vehiculo {
 
     public boolean isDisponible() {
         return disponible;
+    }
+    public boolean esElectrico() {
+        return this.motor instanceof VehiculoElectrico;
     }
 
     public void setDisponible(boolean disponible) {

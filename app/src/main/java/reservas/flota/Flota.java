@@ -1,6 +1,8 @@
 package reservas.flota;
-
 import java.util.ArrayList;
+
+import reservas.flota.excepciones.VehiculoExistenteException;
+import reservas.flota.excepciones.VehiculoInexistenteException;
 
 public class Flota {
     private ArrayList<Vehiculo> vehiculos;
@@ -9,21 +11,20 @@ public class Flota {
         this.vehiculos = new ArrayList<>();
     }
 
-    public boolean agregarVehiculo(Vehiculo vehiculo) {
-        if (buscarVehiculo(vehiculo.getPatente()) != null) {
-            return false; // patente duplicada
+    public void agregarVehiculo(Vehiculo vehiculo) throws VehiculoExistenteException {
+        if (this.vehiculos.contains(vehiculo)) {
+            throw new VehiculoExistenteException("Ya existe un vehículo con la patente: " + vehiculo.getPatente());
         }
         this.vehiculos.add(vehiculo);
-        return true;
     }
 
-    public Vehiculo buscarVehiculo(String patente) {
+    public Vehiculo buscarVehiculo(String patente) throws VehiculoInexistenteException {
         for (Vehiculo vehiculo : vehiculos) {
             if (vehiculo.getPatente().equals(patente)) {
                 return vehiculo;
             }
         }
-        return null; // si no existe
+        throw new VehiculoInexistenteException("No se encontró ningún vehículo con dicha patente");
     }
 
     public int cantidadDeVehiculos() {
