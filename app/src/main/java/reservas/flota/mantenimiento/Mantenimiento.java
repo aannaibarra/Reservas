@@ -1,8 +1,10 @@
-package reservas.flota;
+package reservas.flota.mantenimiento;
 
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+
+import reservas.flota.Vehiculo;
 
 public class Mantenimiento {
 

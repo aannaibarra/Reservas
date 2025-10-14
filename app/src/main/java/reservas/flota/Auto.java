@@ -1,7 +1,20 @@
 package reservas.flota;
 
+import reservas.flota.motor.Motor;
+
 public class Auto extends Vehiculo {
-    public Auto(String patente, String marca, String modelo) {
-        super(patente, marca, modelo);
+    private int cantidadDePuertas;
+    
+    public Auto(String patente, String marca, String modelo, int cantidadDePuertas, Motor motor) {
+        super(patente, marca, modelo, motor);
+        this.cantidadDePuertas = cantidadDePuertas;
+    }
+    
+    public int getCantidadDePuertas(){
+        return cantidadDePuertas;
+    }
+
+    public void setCantidadDePuertas(int cantidadDePuertas){
+        this.cantidadDePuertas = cantidadDePuertas;
     }
 }
