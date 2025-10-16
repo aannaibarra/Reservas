@@ -1,6 +1,6 @@
 package reservas.flota;
-import java.util.Objects;
 
+import java.util.Objects;
 import reservas.flota.motor.Motor;
 
 public abstract class Vehiculo {
@@ -9,7 +9,7 @@ public abstract class Vehiculo {
     private String modelo;
     private Motor motor;
     private boolean disponible;
-   
+
 
     public Vehiculo(String patente, String marca, String modelo, Motor motor){
         this.patente = patente;
