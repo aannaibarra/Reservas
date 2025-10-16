@@ -7,6 +7,7 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 
 import reservas.cliente.Cliente;
+import reservas.cliente.ClienteParticular;
 import reservas.flota.Vehiculo;
 import reservas.flota.Auto;
 import reservas.flota.motor.MotorCombustion;
@@ -19,12 +20,12 @@ public class SistemaReservasTest {
     public void crearReserva_ConDatosValidos_DeberiaCrearReservaExitosa() throws Exception {
         // Arrange
         SistemaReservas sistema = new SistemaReservas();
-        Vehiculo vehiculo = new Auto("AC123BD", "Ford", "Focus", 5, new MotorCombustion(), new BigDecimal("10000"));
-        Cliente cliente = new Cliente("40123456", "Juan Perez", "juan.perez@example.com");
+        Vehiculo vehiculo = new Auto("AC123BD", "Ford", "Focus", 5, new MotorCombustion());
+        Cliente cliente = new ClienteParticular("40123456", "Anna", "Ibarra", "a@email.com", "555-1234");
         LocalDate fechaInicio = LocalDate.of(2025, 10, 20);
-        LocalDate fechaFin = LocalDate.of(2025, 10, 23); 
-        BigDecimal tarifaDiariaDelMomento = new BigDecimal("15000"); 
+        LocalDate fechaFin = LocalDate.of(2025, 10, 23);
 
+        BigDecimal tarifaDiariaDelMomento = new BigDecimal("15000");
         
         Reserva reserva = sistema.crearReserva(vehiculo, cliente, fechaInicio, fechaFin, tarifaDiariaDelMomento);
 
@@ -37,8 +38,8 @@ public class SistemaReservasTest {
     @Test(expected = FechasInvalidasException.class)
     public void crearReserva_ConFechaFinAnteriorAInicio_DeberiaLanzarExcepcion() throws Exception {
         SistemaReservas sistema = new SistemaReservas();
-        Vehiculo vehiculo = new Auto("AC123BD", "Ford", "Focus", 5, new MotorCombustion(), new BigDecimal("10000"));
-        Cliente cliente = new Cliente("40123456", "Juan Perez", "juan.perez@example.com");
+        Vehiculo vehiculo = new Auto("AC123BD", "Ford", "Focus", 5, new MotorCombustion());
+        Cliente cliente = new ClienteParticular("40123456", "Juan", "Ibarra", "a@email.com", "555-1234");
         LocalDate fechaInicio = LocalDate.of(2025, 10, 20);
         LocalDate fechaFinInvalida = LocalDate.of(2025, 10, 19); 
 
@@ -48,8 +49,8 @@ public class SistemaReservasTest {
     @Test(expected = VehiculoNoDisponibleException.class)
     public void crearReserva_ConVehiculoYaReservado_DeberiaLanzarExcepcion() throws Exception {
         SistemaReservas sistema = new SistemaReservas();
-        Vehiculo vehiculo = new Auto("AC123BD", "Ford", "Focus", 5, new MotorCombustion(), new BigDecimal("10000"));
-        Cliente cliente = new Cliente("40123456", "Juan Perez", "juan.perez@example.com");
+        Vehiculo vehiculo = new Auto("AC123BD", "Ford", "Focus", 5, new MotorCombustion());
+       Cliente cliente = new ClienteParticular("40123456", "Anna", "Ibarra", "a@email.com", "555-1234");
 
         Reserva reservaExistente = sistema.crearReserva(vehiculo, cliente, LocalDate.of(2025, 10, 20), LocalDate.of(2025, 10, 23), new BigDecimal("10000"));
         sistema.confirmarReserva(reservaExistente);
