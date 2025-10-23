@@ -2,8 +2,15 @@ package reservas.reserva;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Objects;
+
 import reservas.cliente.Cliente;
 import reservas.flota.Vehiculo;
+import reservas.reserva.costo.Promocion;
+import reservas.reserva.costo.ServicioExtra;
+
 
 public class Reserva {
     private Vehiculo vehiculo;
@@ -11,60 +18,84 @@ public class Reserva {
     private LocalDate fechaInicio;
     private LocalDate fechaFin;
     private EstadoReserva estado;
-    private BigDecimal costoTotal; // Usando BigDecimal
+    
+    private BigDecimal costoBase; 
+    private BigDecimal costoTotal; 
+    
+    private List<ServicioExtra> extras;
+    private List<Promocion> promociones;
 
     public Reserva(Vehiculo vehiculo, Cliente cliente, LocalDate fechaInicio, LocalDate fechaFin) {
         this.vehiculo = vehiculo;
         this.cliente = cliente;
         this.fechaInicio = fechaInicio;
         this.fechaFin = fechaFin;
-        this.estado = EstadoReserva.PENDIENTE; // Las reservas siempre empiezan como PENDIENTE
-        this.costoTotal = BigDecimal.ZERO;    // El costo se inicializa en 0
-    }
-
-   
-    public Vehiculo getVehiculo() {
-        return vehiculo;
-    }
-
-    public Cliente getCliente() {
-        return cliente;
-    }
-
-    public LocalDate getFechaInicio() {
-        return fechaInicio;
-    }
-
-    public LocalDate getFechaFin() {
-        return fechaFin;
-    }
-
-    public EstadoReserva getEstado() {
-        return estado;
-    }
-
-    public BigDecimal getCostoTotal() {
-        return costoTotal;
-    }
-
+        this.estado = EstadoReserva.PENDIENTE; 
   
-    public void setEstado(EstadoReserva estado) {
-        this.estado = estado;
+        this.costoBase = BigDecimal.ZERO; 
+        this.costoTotal = BigDecimal.ZERO;    
+        this.extras = new ArrayList<>();
+        this.promociones = new ArrayList<>();
     }
 
-    public void setCostoTotal(BigDecimal costoTotal) {
-        this.costoTotal = costoTotal;
+    public Vehiculo getVehiculo() { return vehiculo; }
+    public Cliente getCliente() { return cliente; }
+    public LocalDate getFechaInicio() { return fechaInicio; }
+    public LocalDate getFechaFin() { return fechaFin; }
+    public EstadoReserva getEstado() { return estado; }
+    public BigDecimal getCostoTotal() { return costoTotal; }
+    public BigDecimal getCostoBase() { return costoBase; } 
+    public List<ServicioExtra> getExtras() { return new ArrayList<>(extras); } 
+    public List<Promocion> getPromociones() { return new ArrayList<>(promociones); } 
+    
+    public void confirmar() {
+        this.estado = EstadoReserva.CONFIRMADA;
+    }
+
+    public void cancelar() {
+        this.estado = EstadoReserva.CANCELADA;
+    }
+
+    public void finalizar() {
+        this.estado = EstadoReserva.FINALIZADA;
+    }
+
+    public void setCostoBase(BigDecimal costoBase) {
+        this.costoBase = costoBase;
+        this.calcularCostoTotal();
+    }
+    
+    public void agregarServicioExtra(ServicioExtra extra) {
+        this.extras.add(extra);
+        this.calcularCostoTotal();
+    }
+
+    public void aplicarPromocion(Promocion promocion) {
+        this.promociones.add(promocion);
+        this.calcularCostoTotal();
+    }
+    
+    private void calcularCostoTotal() {
+        // acá se implementará la suma/resta de extras y promociones
+        this.costoTotal = this.costoBase; 
     }
 
     @Override
-    public String toString() {
-        return "Reserva{" +
-                "vehiculo=" + vehiculo.getPatente() +
-                ", cliente=" + cliente.getIdentificador() +
-                ", fechaInicio=" + fechaInicio +
-                ", fechaFin=" + fechaFin +
-                ", estado=" + estado +
-                ", costoTotal=" + costoTotal +
-                '}';
+    public boolean equals(Object obj) {
+        if (this == obj) return true; 
+        // getClass() != obj.getClass() asegura que no comparemos Reserva con una subclase accidentalmente
+        if (obj == null || getClass() != obj.getClass()) return false;
+        Reserva reserva = (Reserva) obj;
+        
+        // Criterio de unicidad: Vehículo, Cliente y Fecha de Inicio
+        return Objects.equals(vehiculo, reserva.vehiculo) && 
+               Objects.equals(cliente, reserva.cliente) &&
+               Objects.equals(fechaInicio, reserva.fechaInicio);
+    }
+
+    @Override
+    public int hashCode() {
+        // Usa los mismos campos que equals() para cumplir el contrato de Object
+        return Objects.hash(vehiculo, cliente, fechaInicio);
     }
 }
