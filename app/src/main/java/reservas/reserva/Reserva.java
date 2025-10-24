@@ -95,7 +95,6 @@ public class Reserva {
 
     @Override
     public int hashCode() {
-        // Usa los mismos campos que equals() para cumplir el contrato de Object
         return Objects.hash(vehiculo, cliente, fechaInicio);
     }
 }
