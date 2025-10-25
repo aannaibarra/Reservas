@@ -62,22 +62,39 @@ public class Reserva {
 
     public void setCostoBase(BigDecimal costoBase) {
         this.costoBase = costoBase;
-        this.calcularCostoTotal();
+        this.costoTotal();
     }
     
     public void agregarServicioExtra(ServicioExtra extra) {
         this.extras.add(extra);
-        this.calcularCostoTotal();
+        this.costoTotal();
     }
 
     public void aplicarPromocion(Promocion promocion) {
         this.promociones.add(promocion);
-        this.calcularCostoTotal();
+        this.costoTotal();
     }
     
-    private void calcularCostoTotal() {
-        // acá se implementará la suma/resta de extras y promociones
-        this.costoTotal = this.costoBase; 
+    private void costoTotal() {
+        BigDecimal total = this.costoBase; // Usar una variable local para claridad
+
+        // sumar el costo de cada Servicio Extra
+        for (ServicioExtra extra : this.extras) {
+            // Asumiendo que ServicioExtra tiene un método calcularCosto()
+            total = total.add(extra.calcularCosto(this)); 
+        }
+
+        for (Promocion promo : this.promociones) {
+            total = total.subtract(promo.calcularDescuento(this)); 
+        }
+
+        // asegurarse de que el costo total no sea negativo
+        if (total.compareTo(BigDecimal.ZERO) < 0) {
+            total = BigDecimal.ZERO;
+        }
+
+        // asignar el resultado final al atributo costoTotal
+        this.costoTotal = total;
     }
 
     @Override

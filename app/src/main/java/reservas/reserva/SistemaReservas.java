@@ -10,6 +10,8 @@ import reservas.flota.EstadoVehiculo;
 import reservas.flota.Flota;
 import reservas.flota.Vehiculo;
 import reservas.flota.excepciones.VehiculoInexistenteException;
+import reservas.reserva.costo.PromoVehiculoElectrico;
+import reservas.reserva.costo.Promocion;
 import reservas.reserva.costo.Tarifa;
 import reservas.reserva.excepciones.FechasInvalidasException;
 import reservas.reserva.excepciones.OperacionReservaInvalidaException;
@@ -42,6 +44,16 @@ public class SistemaReservas {
         BigDecimal costoBase = tarifaAplicable.calcularCostoBase(nuevaReserva);
         nuevaReserva.setCostoBase(costoBase);
 
+        if (vehiculo.esElectrico()) {
+            // Crear una instancia de la promoción (define el descuento, ej: 10%)
+            BigDecimal descuentoElectrico = new BigDecimal("0.10"); // 10%
+            Promocion promoElectrico = new PromoVehiculoElectrico(descuentoElectrico);
+
+            // Aplicar la promoción a la reserva
+            nuevaReserva.aplicarPromocion(promoElectrico); // Esto recalculará costoTotal
+            System.out.println("Aplicada promoción por vehículo eléctrico a reserva para " + vehiculo.getPatente()); // Log simple
+        }
+        
         this.reservas.add(nuevaReserva);
         return nuevaReserva;
     }
