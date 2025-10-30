@@ -1,5 +1,4 @@
 package reservas.reserva;
-
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.ArrayList;
@@ -95,7 +94,7 @@ public class Reserva {
 
         this.costoTotal = total;
     }
-
+    
     @Override
     public boolean equals(Object obj) {
         if (this == obj) return true; 
