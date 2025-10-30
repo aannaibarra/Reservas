@@ -13,11 +13,12 @@ import reservas.flota.excepciones.VehiculoInexistenteException;
 import reservas.reserva.costo.ParametrosSistema;
 import reservas.reserva.costo.promociones.Promocion;
 import reservas.reserva.costo.tarifas.Tarifa;
+import reservas.reserva.excepciones.ErrorInternoOperacionException;
 import reservas.reserva.excepciones.FechasInvalidasException;
+import reservas.reserva.excepciones.InconsistenciaSistemaException;
 import reservas.reserva.excepciones.InicializacionSistemaException;
 import reservas.reserva.excepciones.OperacionReservaInvalidaException;
 import reservas.reserva.excepciones.VehiculoNoDisponibleException;
-
 
 public class SistemaReservas {
     private List<Reserva> reservas;
@@ -36,20 +37,21 @@ public class SistemaReservas {
         this.parametros = parametros;
         this.reservas = new ArrayList<>();
     }
+
     public Reserva crearReserva(Vehiculo vehiculo, Cliente cliente, LocalDate fechaInicio, LocalDate fechaFin)
-        throws VehiculoNoDisponibleException, FechasInvalidasException {
-    
+            throws VehiculoNoDisponibleException, FechasInvalidasException {
+
         if (fechaInicio == null || fechaFin == null || fechaFin.isBefore(fechaInicio)) {
             throw new FechasInvalidasException("Las fechas proporcionadas son inválidas...");
         }
 
         if (!isDisponible(vehiculo, fechaInicio, fechaFin)) {
             throw new VehiculoNoDisponibleException(
-                "El vehículo " + vehiculo.getPatente() + " no está disponible para las fechas solicitadas.");
+                    "El vehículo " + vehiculo.getPatente() + " no está disponible para las fechas solicitadas.");
         }
 
-        reservas.reserva.costo.tarifas.RepositorioTarifas repoTarifas = 
-            new reservas.reserva.costo.tarifas.RepositorioTarifas();
+        reservas.reserva.costo.tarifas.RepositorioTarifas repoTarifas =
+                new reservas.reserva.costo.tarifas.RepositorioTarifas();
 
         Tarifa tarifaAplicable = repoTarifas.obtenerTarifaPara(vehiculo);
 
@@ -59,22 +61,23 @@ public class SistemaReservas {
 
         // Aplicar todas las promociones activas del sistema
         reservas.reserva.costo.promociones.RepositorioPromociones repoPromos =
-            new reservas.reserva.costo.promociones.RepositorioPromociones(parametros);
+                new reservas.reserva.costo.promociones.RepositorioPromociones(parametros);
 
         for (Promocion promo : repoPromos.getPromociones()) {
             nuevaReserva.aplicarPromocion(promo);
         }
 
-        //registrar y devolver la reserva
         this.reservas.add(nuevaReserva);
         return nuevaReserva;
     }
 
+    public void confirmarReserva(Reserva reserva)
+            throws VehiculoNoDisponibleException, OperacionReservaInvalidaException,
+                   InconsistenciaSistemaException, ErrorInternoOperacionException {
 
-
-    public void confirmarReserva(Reserva reserva) throws VehiculoNoDisponibleException, OperacionReservaInvalidaException {
         if (reserva.getEstado() != EstadoReserva.PENDIENTE) {
-            throw new OperacionReservaInvalidaException("Solo se pueden confirmar reservas en estado PENDIENTE. Estado actual: " + reserva.getEstado());
+            throw new OperacionReservaInvalidaException(
+                    "Solo se pueden confirmar reservas en estado PENDIENTE. Estado actual: " + reserva.getEstado());
         }
 
         isDisponible(reserva.getVehiculo(), reserva.getFechaInicio(), reserva.getFechaFin());
@@ -82,55 +85,61 @@ public class SistemaReservas {
         try {
             flota.cambiarEstadoVehiculo(reserva.getVehiculo().getPatente(), EstadoVehiculo.RENTADO);
         } catch (VehiculoInexistenteException e) {
-            throw new RuntimeException("Inconsistencia: Vehículo no encontrado al confirmar.", e);
-        } catch (IllegalArgumentException e){
-             throw new RuntimeException("Error interno al confirmar.", e);
+            throw new InconsistenciaSistemaException("Vehículo no encontrado al confirmar.", e);
+        } catch (Exception e) {
+            throw new ErrorInternoOperacionException("Error interno al confirmar.", e);
         }
 
         reserva.confirmar();
     }
 
-    public void cancelarReserva(Reserva reserva) throws OperacionReservaInvalidaException {
+    public void cancelarReserva(Reserva reserva)
+            throws OperacionReservaInvalidaException, InconsistenciaSistemaException, ErrorInternoOperacionException {
+
         LocalDate hoy = LocalDate.now();
         boolean esCancelable = reserva.getEstado() == EstadoReserva.PENDIENTE ||
-                              (reserva.getEstado() == EstadoReserva.CONFIRMADA && reserva.getFechaInicio().isAfter(hoy));
+                (reserva.getEstado() == EstadoReserva.CONFIRMADA && reserva.getFechaInicio().isAfter(hoy));
 
         if (!esCancelable) {
-            throw new OperacionReservaInvalidaException("No se puede cancelar la reserva. Estado actual: " + reserva.getEstado() + ", Fecha inicio: " + reserva.getFechaInicio());
+            throw new OperacionReservaInvalidaException("No se puede cancelar la reserva. Estado actual: "
+                    + reserva.getEstado() + ", Fecha inicio: " + reserva.getFechaInicio());
         }
 
         if (reserva.getEstado() == EstadoReserva.CONFIRMADA) {
-             try {
-                 flota.cambiarEstadoVehiculo(reserva.getVehiculo().getPatente(), EstadoVehiculo.DISPONIBLE);
+            try {
+                flota.cambiarEstadoVehiculo(reserva.getVehiculo().getPatente(), EstadoVehiculo.DISPONIBLE);
             } catch (VehiculoInexistenteException e) {
-                 throw new RuntimeException("Inconsistencia: Vehículo no encontrado al cancelar.", e);
-            } catch (IllegalArgumentException e){
-                 throw new RuntimeException("Error interno al cancelar.", e);
+                throw new InconsistenciaSistemaException("Vehículo no encontrado al cancelar.", e);
+            } catch (Exception e) {
+                throw new ErrorInternoOperacionException("Error interno al cancelar.", e);
             }
         }
 
         reserva.cancelar();
     }
 
-    public void finalizarReserva(Reserva reserva) throws OperacionReservaInvalidaException {
-         if (reserva.getEstado() != EstadoReserva.CONFIRMADA) {
-            throw new OperacionReservaInvalidaException("Solo se pueden finalizar reservas CONFIRMADAS. Estado actual: " + reserva.getEstado());
+    public void finalizarReserva(Reserva reserva)
+            throws OperacionReservaInvalidaException, InconsistenciaSistemaException, ErrorInternoOperacionException {
+
+        if (reserva.getEstado() != EstadoReserva.CONFIRMADA) {
+            throw new OperacionReservaInvalidaException(
+                    "Solo se pueden finalizar reservas CONFIRMADAS. Estado actual: " + reserva.getEstado());
         }
 
-         try {
-             EstadoVehiculo estadoFinalVehiculo = EstadoVehiculo.DISPONIBLE;
-             flota.cambiarEstadoVehiculo(reserva.getVehiculo().getPatente(), estadoFinalVehiculo);
+        try {
+            EstadoVehiculo estadoFinalVehiculo = EstadoVehiculo.DISPONIBLE;
+            flota.cambiarEstadoVehiculo(reserva.getVehiculo().getPatente(), estadoFinalVehiculo);
         } catch (VehiculoInexistenteException e) {
-            throw new RuntimeException("Inconsistencia: Vehículo no encontrado al finalizar.", e);
-        } catch (IllegalArgumentException e){
-             throw new RuntimeException("Error interno al finalizar.", e);
+            throw new InconsistenciaSistemaException("Vehículo no encontrado al finalizar.", e);
+        } catch (Exception e) {
+            throw new ErrorInternoOperacionException("Error interno al finalizar.", e);
         }
 
         reserva.finalizar();
     }
 
-
-    private boolean isDisponible(Vehiculo vehiculo, LocalDate nuevaFechaInicio, LocalDate nuevaFechaFin) throws VehiculoNoDisponibleException {
+    private boolean isDisponible(Vehiculo vehiculo, LocalDate nuevaFechaInicio, LocalDate nuevaFechaFin)
+            throws VehiculoNoDisponibleException {
         try {
             Vehiculo vehiculoEnFlota = null;
             List<Vehiculo> todos = flota.getTodosLosVehiculos();
@@ -142,15 +151,19 @@ public class SistemaReservas {
             }
 
             if (vehiculoEnFlota == null) {
-                throw new VehiculoNoDisponibleException("El vehículo con patente " + vehiculo.getPatente() + " no existe en la flota.");
+                throw new VehiculoNoDisponibleException(
+                        "El vehículo con patente " + vehiculo.getPatente() + " no existe en la flota.");
             }
 
             if (vehiculoEnFlota.getEstado() != EstadoVehiculo.DISPONIBLE) {
-                throw new VehiculoNoDisponibleException("El vehículo " + vehiculo.getPatente() + " no está disponible actualmente. Estado: " + vehiculoEnFlota.getEstado());
+                throw new VehiculoNoDisponibleException(
+                        "El vehículo " + vehiculo.getPatente() + " no está disponible actualmente. Estado: "
+                                + vehiculoEnFlota.getEstado());
             }
 
-        } catch (IllegalArgumentException e) {
-             throw new VehiculoNoDisponibleException("No se pudo verificar el estado actual del vehículo " + vehiculo.getPatente());
+        } catch (Exception e) {
+            throw new VehiculoNoDisponibleException(
+                    "No se pudo verificar el estado actual del vehículo " + vehiculo.getPatente());
         }
 
         for (Reserva existente : this.reservas) {
@@ -159,22 +172,20 @@ public class SistemaReservas {
                 boolean finDespuesDeInicio = !existente.getFechaFin().isBefore(nuevaFechaInicio);
 
                 if (inicioAntesDeFin && finDespuesDeInicio) {
-                    throw new VehiculoNoDisponibleException(
-                        String.format("El vehículo %s ya tiene una reserva confirmada (%s a %s) que se solapa con las fechas solicitadas (%s a %s).",
+                    throw new VehiculoNoDisponibleException(String.format(
+                            "El vehículo %s ya tiene una reserva confirmada (%s a %s) que se solapa con las fechas solicitadas (%s a %s).",
                             vehiculo.getPatente(),
                             existente.getFechaInicio(),
                             existente.getFechaFin(),
                             nuevaFechaInicio,
-                            nuevaFechaFin
-                        )
-                    );
+                            nuevaFechaFin));
                 }
             }
         }
         return true;
     }
 
-    //CONSULTAS
+    // CONSULTAS
     public List<Reserva> getTodasLasReservas() {
         return new ArrayList<>(this.reservas);
     }
