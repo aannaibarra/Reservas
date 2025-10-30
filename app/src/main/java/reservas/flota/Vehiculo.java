@@ -1,6 +1,7 @@
 package reservas.flota;
 
 import java.util.Objects;
+
 import reservas.flota.motor.Motor;
 
 public abstract class Vehiculo {
@@ -8,7 +9,7 @@ public abstract class Vehiculo {
     private String marca;
     private String modelo;
     private Motor motor;
-    private boolean disponible;
+    private EstadoVehiculo estado;
 
 
     public Vehiculo(String patente, String marca, String modelo, Motor motor){
@@ -16,7 +17,7 @@ public abstract class Vehiculo {
         this.marca = marca;
         this.modelo = modelo;
         this.motor = motor;
-        this.disponible = true; 
+        this.estado = EstadoVehiculo.DISPONIBLE; 
     }
 
     public String getPatente() {
@@ -39,15 +40,20 @@ public abstract class Vehiculo {
         this.modelo = modelo;
     }
 
-    public boolean isDisponible() {
-        return disponible;
+    public EstadoVehiculo getEstado(){
+        return estado;
     }
+
+    public void setEstado(EstadoVehiculo estado){
+        this.estado = estado; 
+    }
+
     public boolean esElectrico() {
         return this.motor instanceof VehiculoElectrico;
     }
 
-    public void setDisponible(boolean disponible) {
-        this.disponible = disponible;
+    public boolean isDisponible() {
+        return this.estado == EstadoVehiculo.DISPONIBLE;
     }
 
     @Override
