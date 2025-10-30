@@ -1,4 +1,4 @@
-package reservas.reserva.costo;
+package reservas.reserva.costo.promociones;
 import java.math.BigDecimal;
 
 import reservas.flota.Vehiculo;

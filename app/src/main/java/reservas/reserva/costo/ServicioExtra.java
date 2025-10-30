@@ -4,9 +4,8 @@ import java.math.BigDecimal;
 
 import reservas.reserva.Reserva;
 
-/**
- * Clase que modela un Servicio Extra. Un elemento que SUMA al costo de la reserva.
- */
+//Servicio Extra. Un elemento que SUMA al costo de la reserva.
+
 public class ServicioExtra {
     private String nombre;
     private BigDecimal costoFijo; 
@@ -19,12 +18,8 @@ public class ServicioExtra {
     public String getNombre() {
         return nombre;
     }
-
-    /**
-     * Calcula el costo total del servicio para esta reserva.
-     */
+    
     public BigDecimal calcularCosto(Reserva reserva) {
-        // Lógica simple: Por ahora, costo fijo.
         return this.costoFijo;
     }
 }

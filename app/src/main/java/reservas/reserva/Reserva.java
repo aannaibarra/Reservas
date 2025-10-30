@@ -8,8 +8,8 @@ import java.util.Objects;
 
 import reservas.cliente.Cliente;
 import reservas.flota.Vehiculo;
-import reservas.reserva.costo.Promocion;
 import reservas.reserva.costo.ServicioExtra;
+import reservas.reserva.costo.promociones.Promocion;
 
 
 public class Reserva {
@@ -76,11 +76,11 @@ public class Reserva {
     }
     
     private void costoTotal() {
-        BigDecimal total = this.costoBase; // Usar una variable local para claridad
+        BigDecimal total = this.costoBase; 
 
         // sumar el costo de cada Servicio Extra
         for (ServicioExtra extra : this.extras) {
-            // Asumiendo que ServicioExtra tiene un método calcularCosto()
+           
             total = total.add(extra.calcularCosto(this)); 
         }
 
@@ -93,18 +93,16 @@ public class Reserva {
             total = BigDecimal.ZERO;
         }
 
-        // asignar el resultado final al atributo costoTotal
         this.costoTotal = total;
     }
 
     @Override
     public boolean equals(Object obj) {
         if (this == obj) return true; 
-        // getClass() != obj.getClass() asegura que no comparemos Reserva con una subclase accidentalmente
+        
         if (obj == null || getClass() != obj.getClass()) return false;
         Reserva reserva = (Reserva) obj;
         
-        // Criterio de unicidad: Vehículo, Cliente y Fecha de Inicio
         return Objects.equals(vehiculo, reserva.vehiculo) && 
                Objects.equals(cliente, reserva.cliente) &&
                Objects.equals(fechaInicio, reserva.fechaInicio);

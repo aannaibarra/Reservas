@@ -10,10 +10,11 @@ import reservas.flota.EstadoVehiculo;
 import reservas.flota.Flota;
 import reservas.flota.Vehiculo;
 import reservas.flota.excepciones.VehiculoInexistenteException;
-import reservas.reserva.costo.PromoVehiculoElectrico;
-import reservas.reserva.costo.Promocion;
-import reservas.reserva.costo.Tarifa;
+import reservas.reserva.costo.ParametrosSistema;
+import reservas.reserva.costo.promociones.Promocion;
+import reservas.reserva.costo.tarifas.Tarifa;
 import reservas.reserva.excepciones.FechasInvalidasException;
+import reservas.reserva.excepciones.InicializacionSistemaException;
 import reservas.reserva.excepciones.OperacionReservaInvalidaException;
 import reservas.reserva.excepciones.VehiculoNoDisponibleException;
 
@@ -21,42 +22,54 @@ import reservas.reserva.excepciones.VehiculoNoDisponibleException;
 public class SistemaReservas {
     private List<Reserva> reservas;
     private Flota flota;
+    private ParametrosSistema parametros;
 
-    public SistemaReservas(Flota flota) {
-        this.reservas = new ArrayList<>();
+    public SistemaReservas(Flota flota, ParametrosSistema parametros) throws InicializacionSistemaException {
         if (flota == null) {
-            throw new IllegalArgumentException("La Flota no puede ser nula.");
+            throw new InicializacionSistemaException("La flota no puede ser nula al iniciar el sistema.");
         }
+        if (parametros == null) {
+            throw new InicializacionSistemaException("Los parámetros del sistema no pueden ser nulos.");
+        }
+
         this.flota = flota;
+        this.parametros = parametros;
+        this.reservas = new ArrayList<>();
     }
-
-    public Reserva crearReserva(Vehiculo vehiculo, Cliente cliente, LocalDate fechaInicio, LocalDate fechaFin, Tarifa tarifaAplicable) throws VehiculoNoDisponibleException, FechasInvalidasException {
-
+    public Reserva crearReserva(Vehiculo vehiculo, Cliente cliente, LocalDate fechaInicio, LocalDate fechaFin)
+        throws VehiculoNoDisponibleException, FechasInvalidasException {
+    
         if (fechaInicio == null || fechaFin == null || fechaFin.isBefore(fechaInicio)) {
             throw new FechasInvalidasException("Las fechas proporcionadas son inválidas...");
         }
 
         if (!isDisponible(vehiculo, fechaInicio, fechaFin)) {
-             throw new VehiculoNoDisponibleException("El vehículo " + vehiculo.getPatente() + " no está disponible para las fechas solicitadas.");
+            throw new VehiculoNoDisponibleException(
+                "El vehículo " + vehiculo.getPatente() + " no está disponible para las fechas solicitadas.");
         }
+
+        reservas.reserva.costo.tarifas.RepositorioTarifas repoTarifas = 
+            new reservas.reserva.costo.tarifas.RepositorioTarifas();
+
+        Tarifa tarifaAplicable = repoTarifas.obtenerTarifaPara(vehiculo);
 
         Reserva nuevaReserva = new Reserva(vehiculo, cliente, fechaInicio, fechaFin);
         BigDecimal costoBase = tarifaAplicable.calcularCostoBase(nuevaReserva);
         nuevaReserva.setCostoBase(costoBase);
 
-        if (vehiculo.esElectrico()) {
-            // Crear una instancia de la promoción (define el descuento, ej: 10%)
-            BigDecimal descuentoElectrico = new BigDecimal("0.10"); // 10%
-            Promocion promoElectrico = new PromoVehiculoElectrico(descuentoElectrico);
+        // Aplicar todas las promociones activas del sistema
+        reservas.reserva.costo.promociones.RepositorioPromociones repoPromos =
+            new reservas.reserva.costo.promociones.RepositorioPromociones(parametros);
 
-            // Aplicar la promoción a la reserva
-            nuevaReserva.aplicarPromocion(promoElectrico); // Esto recalculará costoTotal
-            System.out.println("Aplicada promoción por vehículo eléctrico a reserva para " + vehiculo.getPatente()); // Log simple
+        for (Promocion promo : repoPromos.getPromociones()) {
+            nuevaReserva.aplicarPromocion(promo);
         }
-        
+
+        //registrar y devolver la reserva
         this.reservas.add(nuevaReserva);
         return nuevaReserva;
     }
+
 
 
     public void confirmarReserva(Reserva reserva) throws VehiculoNoDisponibleException, OperacionReservaInvalidaException {

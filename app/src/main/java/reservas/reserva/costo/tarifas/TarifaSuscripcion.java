@@ -1,4 +1,4 @@
-package reservas.reserva.costo;
+package reservas.reserva.costo.tarifas;
 
 import java.math.BigDecimal;
 
@@ -14,8 +14,9 @@ public class TarifaSuscripcion extends Tarifa {
 
     @Override
     public BigDecimal calcularCostoBase(Reserva reserva) {
-        // costo fijo mensual si la reserva cae dentro de un mes de suscripción activa
-        // ... (Implementación más compleja que verifica el cliente/suscripción)
-        return this.costoFijoMensual; 
+        if (reserva == null || reserva.getFechaInicio() == null || reserva.getFechaFin() == null) {
+            return BigDecimal.ZERO;
+        }
+        return costoFijoMensual;
     }
 }

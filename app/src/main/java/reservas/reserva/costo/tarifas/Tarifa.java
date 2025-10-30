@@ -1,4 +1,4 @@
-package reservas.reserva.costo;
+package reservas.reserva.costo.tarifas;
 
 import java.math.BigDecimal;
 
