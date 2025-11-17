@@ -21,7 +21,6 @@ public class PromoTemporadaBaja implements Promocion{
 
         Month mesInicio = reserva.getFechaInicio().getMonth();
 
-        // Si el mes está dentro de los meses de temporada baja configurados
         if (mesesTemporadaBaja != null && mesesTemporadaBaja.contains(mesInicio)) {
             return reserva.getCostoBase().multiply(descuento);
         }

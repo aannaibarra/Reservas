@@ -4,8 +4,6 @@ import java.math.BigDecimal;
 
 import reservas.reserva.Reserva;
 
-//Servicio Extra. Un elemento que SUMA al costo de la reserva.
-
 public class ServicioExtra {
     private String nombre;
     private BigDecimal costoFijo; 
