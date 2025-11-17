@@ -22,16 +22,13 @@ public class TarifaTemporada extends Tarifa {
             return BigDecimal.ZERO;
         }
 
-        // Si la reserva no cae dentro del rango de temporada, no se cobra nada
         LocalDate iniRes = reserva.getFechaInicio();
         LocalDate finRes = reserva.getFechaFin();
 
-        // Si no hay coincidencia entre las fechas, costo = 0
         if (finRes.isBefore(fechaInicioTemporada) || iniRes.isAfter(fechaFinTemporada)) {
             return BigDecimal.ZERO;
         }
 
-        // Si hay cualquier coincidencia, se cobra la temporada completa
         return costoPorTemporada;
     }
 

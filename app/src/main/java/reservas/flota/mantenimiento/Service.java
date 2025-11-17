@@ -25,5 +25,4 @@ public class Service {
         return descripcion;
     }
 
-    //pensamos en un Service sin posibles modificaciones, como un registro inmutable, por eso no tiene setters
 }

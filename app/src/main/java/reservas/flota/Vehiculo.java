@@ -68,4 +68,16 @@ public abstract class Vehiculo {
     public int hashCode() {
         return Objects.hash(patente);
     }
+
+    public void rentar() {
+        this.estado = EstadoVehiculo.RENTADO;   
+    }
+
+    public void disponibilizar() {
+        this.estado = EstadoVehiculo.DISPONIBLE;
+    }
+
+    public void ponerEnMantenimiento() {
+        this.estado = EstadoVehiculo.MANTENIMIENTO;
+    }
 }

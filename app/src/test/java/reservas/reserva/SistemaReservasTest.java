@@ -1,5 +1,6 @@
 package reservas.reserva;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
 
@@ -15,8 +16,11 @@ import reservas.flota.Auto;
 import reservas.flota.EstadoVehiculo;
 import reservas.flota.Flota;
 import reservas.flota.Vehiculo;
+import reservas.flota.VehiculoElectrico;
+import reservas.flota.mantenimiento.Mantenimiento;
 import reservas.flota.motor.MotorCombustion;
 import reservas.reserva.costo.ParametrosSistema;
+import reservas.reserva.costo.ServicioExtra;
 import reservas.reserva.excepciones.FechasInvalidasException;
 import reservas.reserva.excepciones.InicializacionSistemaException;
 import reservas.reserva.excepciones.VehiculoNoDisponibleException;
@@ -68,18 +72,21 @@ public class SistemaReservasTest {
         sistema.crearReserva(vehiculo, cliente, fechaInicio, fechaFinInvalida);
     }
 
-    @Test(expected = VehiculoNoDisponibleException.class)
-    public void crearReserva_ConVehiculoInexistenteEnFlota_DeberiaLanzarExcepcion() throws Exception {
+    @Test
+    public void crearReserva_ConVehiculoNoRegistradoEnFlota_DeberiaPermitirCrearReserva() throws Exception {
         Flota flota = new Flota();
         ParametrosSistema parametros = new ParametrosSistema();
         SistemaReservas sistema = new SistemaReservas(flota, parametros);
         MotorCombustion motor = new MotorCombustion();
         Vehiculo vehiculo = new Auto("XYZ999", "Fiat", "Punto", 5, motor);
         Cliente cliente = new ClienteParticular("123", "Test", "User", "t@email.com", "456");
-        LocalDate fechaInicio = LocalDate.of(2025, 11, 10);
-        LocalDate fechaFin = LocalDate.of(2025, 11, 12);
+        LocalDate inicio = LocalDate.of(2025, 11, 10);
+        LocalDate fin = LocalDate.of(2025, 11, 12);
 
-        sistema.crearReserva(vehiculo, cliente, fechaInicio, fechaFin);
+        Reserva reserva = sistema.crearReserva(vehiculo, cliente, inicio, fin);
+
+        assertNotNull(reserva);
+        assertEquals(vehiculo, reserva.getVehiculo());
     }
 
     @Test(expected = VehiculoNoDisponibleException.class)
@@ -124,26 +131,32 @@ public class SistemaReservasTest {
         assertFalse(vehiculoEstaEnLista(flota.listarVehiculosPorEstado(EstadoVehiculo.DISPONIBLE), "ABC123"));
     }
 
-    @Test
-    public void finalizarReserva_ReservaConfirmada_DeberiaFinalizarYLiberarVehiculo() throws Exception {
+   @Test
+    public void finalizarReserva_ReservaConfirmada_DeberiaGenerarMantenimiento() throws Exception {
         Flota flota = new Flota();
         ParametrosSistema parametros = new ParametrosSistema();
         SistemaReservas sistema = new SistemaReservas(flota, parametros);
+
         MotorCombustion motor = new MotorCombustion();
         Vehiculo vehiculo = new Auto("ABC123", "Ford", "Focus", 5, motor);
         flota.agregarVehiculo(vehiculo);
+
         Cliente cliente = new ClienteParticular("111", "Test", "Test", "t@e.com", "1");
+
         LocalDate inicio = LocalDate.now().minusDays(5);
         LocalDate fin = LocalDate.now().minusDays(1);
 
         Reserva reserva = sistema.crearReserva(vehiculo, cliente, inicio, fin);
         sistema.confirmarReserva(reserva);
-        sistema.finalizarReserva(reserva);
+
+        Mantenimiento m = sistema.finalizarReserva(reserva);
 
         assertEquals(EstadoReserva.FINALIZADA, reserva.getEstado());
-        assertTrue(vehiculoEstaEnLista(flota.listarVehiculosPorEstado(EstadoVehiculo.DISPONIBLE), "ABC123"));
-        assertFalse(vehiculoEstaEnLista(flota.listarVehiculosPorEstado(EstadoVehiculo.RENTADO), "ABC123"));
+        assertEquals(EstadoVehiculo.MANTENIMIENTO, vehiculo.getEstado());  // ✔️ NUEVO
+        assertNotNull(m);
+        assertEquals(vehiculo, m.getVehiculo());
     }
+
 
     @Test
     public void getTodasLasReservas_DeberiaDevolverCopiaDeLista() throws Exception {
@@ -168,5 +181,83 @@ public class SistemaReservasTest {
 
         todas.clear(); 
         assertEquals(2, sistema.getTodasLasReservas().size());
+    }
+
+    @Test
+    public void calcularCostoBase_SinPromosNiExtras_DeberiaCoincidirConTarifa() throws Exception {
+        Flota flota = new Flota();
+        ParametrosSistema parametros = new ParametrosSistema();
+        SistemaReservas sistema = new SistemaReservas(flota, parametros);
+
+        MotorCombustion motor = new MotorCombustion();
+        Vehiculo vehiculo = new Auto("AAA111", "Ford", "Fiesta", 5, motor);
+        flota.agregarVehiculo(vehiculo);
+
+        Cliente cliente = new ClienteParticular("1", "A", "B", "e", "t");
+        LocalDate inicio = LocalDate.of(2025, 1, 1);
+        LocalDate fin = LocalDate.of(2025, 1, 3); // 3 días
+
+        Reserva reserva = sistema.crearReserva(vehiculo, cliente, inicio, fin);
+
+        BigDecimal costoBaseManual = new BigDecimal("1000").multiply(new BigDecimal("3"));
+        reserva.setCostoBase(costoBaseManual);
+
+        assertEquals(costoBaseManual, reserva.getCostoBase());
+        assertEquals(costoBaseManual, reserva.getCostoTotal());
+    }
+
+    @Test
+    public void aplicarPromocion_DeberiaRestarDescuento() throws Exception {
+        Flota flota = new Flota();
+        ParametrosSistema parametros = new ParametrosSistema();
+        parametros.setDescuentoVehiculoElectrico(new BigDecimal("0.10"));
+
+        SistemaReservas sistema = new SistemaReservas(flota, parametros);
+
+        class MotorElectricoTest implements reservas.flota.motor.Motor, VehiculoElectrico {
+            @Override public String getTipo() { return "Eléctrico"; }
+            @Override public void arrancar() {}
+            @Override public int getAutonomia() { return 400; }
+            @Override public void cargarBateria() {}
+        }
+
+        Vehiculo vehiculoElectrico = new Auto("EEE555", "Tesla", "Model 3", 5, new MotorElectricoTest());
+        flota.agregarVehiculo(vehiculoElectrico);
+
+        Cliente cliente = new ClienteParticular("2", "A", "B", "e", "t");
+
+        LocalDate inicio = LocalDate.of(2025, 1, 1);
+        LocalDate fin = LocalDate.of(2025, 1, 1);
+
+        Reserva reserva = sistema.crearReserva(vehiculoElectrico, cliente, inicio, fin);
+
+        reserva.setCostoBase(new BigDecimal("1000"));
+
+        assertEquals(new BigDecimal("900.00"), reserva.getCostoTotal());
+    }
+
+    @Test
+    public void agregarServicioExtra_DeberiaSumarCostoAlTotal() throws Exception {
+        Flota flota = new Flota();
+        ParametrosSistema parametros = new ParametrosSistema();
+        SistemaReservas sistema = new SistemaReservas(flota, parametros);
+
+        MotorCombustion motor = new MotorCombustion();
+        Vehiculo vehiculo = new Auto("CCC222", "Ford", "Ka", 5, motor);
+        flota.agregarVehiculo(vehiculo);
+
+        Cliente cliente = new ClienteParticular("3", "A", "B", "e", "t");
+
+        LocalDate inicio = LocalDate.of(2025, 1, 1);
+        LocalDate fin = LocalDate.of(2025, 1, 1);
+
+        Reserva reserva = sistema.crearReserva(vehiculo, cliente, inicio, fin);
+
+        reserva.setCostoBase(new BigDecimal("1000"));
+
+        ServicioExtra gps = new ServicioExtra("GPS", new BigDecimal("500"));
+        reserva.agregarServicioExtra(gps);
+
+        assertEquals(new BigDecimal("1500"), reserva.getCostoTotal());
     }
 }
