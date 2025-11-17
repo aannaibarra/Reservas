@@ -5,9 +5,6 @@ import java.util.List;
 
 import reservas.reserva.costo.ParametrosSistema;
 
-//Repositorio que centraliza las promociones disponibles del sistema.
-//Se apoya en los valores definidos en ParametrosSistema.
-
 public class RepositorioPromociones {
 
     private ParametrosSistema parametros;

@@ -4,12 +4,16 @@ import java.util.List;
 
 import reservas.flota.excepciones.VehiculoExistenteException;
 import reservas.flota.excepciones.VehiculoInexistenteException;
+import reservas.flota.mantenimiento.Mantenimiento;
 
 public class Flota {
     private List<Vehiculo> vehiculos;
+    private List<Mantenimiento> mantenimientos;
+
 
     public Flota() {
         this.vehiculos = new ArrayList<>();
+        this.mantenimientos = new ArrayList<>();
     }
 
     public void agregarVehiculo(Vehiculo vehiculo) throws VehiculoExistenteException {
@@ -65,4 +69,31 @@ public class Flota {
     public List<Vehiculo> getTodosLosVehiculos() {
         return new ArrayList<>(this.vehiculos);
     }
+
+    public void registrarMantenimiento(Mantenimiento m) {
+        if (m == null) return;
+        this.mantenimientos.add(m);
+    }
+
+    public List<Mantenimiento> historialPorVehiculo(String patente) {
+        List<Mantenimiento> resultado = new ArrayList<>();
+        for (Mantenimiento m : mantenimientos) {
+            if (m.getVehiculo().getPatente().equals(patente)) {
+                resultado.add(m);
+            }
+        }
+        return resultado;
+    }
+
+    public List<Mantenimiento> mantenimientosActivos() {
+        List<Mantenimiento> activos = new ArrayList<>();
+        for (Mantenimiento m : mantenimientos) {
+            if (m.estaAbierto()) {
+                activos.add(m);
+            }
+        }
+        return activos;
+    }
+
+  
 }

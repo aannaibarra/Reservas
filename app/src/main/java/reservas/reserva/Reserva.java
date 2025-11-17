@@ -6,7 +6,9 @@ import java.util.List;
 import java.util.Objects;
 
 import reservas.cliente.Cliente;
+import reservas.flota.EstadoVehiculo;
 import reservas.flota.Vehiculo;
+import reservas.flota.mantenimiento.Mantenimiento;
 import reservas.reserva.costo.ServicioExtra;
 import reservas.reserva.costo.promociones.Promocion;
 
@@ -48,16 +50,22 @@ public class Reserva {
     public List<Promocion> getPromociones() { return new ArrayList<>(promociones); } 
     
     public void confirmar() {
+        vehiculo.rentar();
         this.estado = EstadoReserva.CONFIRMADA;
     }
 
     public void cancelar() {
+        if (this.estado == EstadoReserva.CONFIRMADA) {
+            vehiculo.disponibilizar();
+        }
         this.estado = EstadoReserva.CANCELADA;
     }
 
     public void finalizar() {
+        vehiculo.disponibilizar();  
         this.estado = EstadoReserva.FINALIZADA;
     }
+
 
     public void setCostoBase(BigDecimal costoBase) {
         this.costoBase = costoBase;
@@ -77,7 +85,6 @@ public class Reserva {
     private void costoTotal() {
         BigDecimal total = this.costoBase; 
 
-        // sumar el costo de cada Servicio Extra
         for (ServicioExtra extra : this.extras) {
            
             total = total.add(extra.calcularCosto(this)); 
@@ -87,7 +94,6 @@ public class Reserva {
             total = total.subtract(promo.calcularDescuento(this)); 
         }
 
-        // asegurarse de que el costo total no sea negativo
         if (total.compareTo(BigDecimal.ZERO) < 0) {
             total = BigDecimal.ZERO;
         }
@@ -111,4 +117,11 @@ public class Reserva {
     public int hashCode() {
         return Objects.hash(vehiculo, cliente, fechaInicio);
     }
+
+    public Mantenimiento finalizarYGenerarMantenimiento() {
+        finalizar();
+        vehiculo.setEstado(EstadoVehiculo.MANTENIMIENTO);
+        return new Mantenimiento(vehiculo, LocalDate.now());
+    }
+
 }

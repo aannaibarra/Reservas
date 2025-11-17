@@ -19,7 +19,6 @@ public class TarifaDiaria extends Tarifa {
             return BigDecimal.ZERO;
         }
 
-        // Si la fecha final es anterior, se devuelve cero
         if (reserva.getFechaFin().isBefore(reserva.getFechaInicio())) {
             return BigDecimal.ZERO;
         }
